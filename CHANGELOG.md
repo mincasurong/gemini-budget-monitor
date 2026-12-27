@@ -2,6 +2,10 @@
 
 All notable changes to `gemini-budget-monitor` are documented in this file.
 
+## [0.1.1] - 2026-04-20
+### Changed
+- Converted Dashboard Preview section in `README.md` to pure Markdown image links for clean rendering on both npmjs.com and GitHub, and republished to trigger fresh npm README indexing.
+
 ## [0.1.0] - 2026-04-20
 ### Added
 - Multi-project real-time Google Cloud Monitoring v3 telemetry engine for **Vertex AI** (`aiplatform.googleapis.com`), **Gemini API / Google AI Studio** (`generativelanguage.googleapis.com`), and **Cloud Run** (`run.googleapis.com`) with retry/backoff and pagination warnings.

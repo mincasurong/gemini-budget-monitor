@@ -15,16 +15,11 @@ Cloud Billing exports lag by 24–48 hours and Cloud Monitoring folds implicit-c
 
 ## Dashboard Preview
 
-<table>
-  <tr>
-    <td width="72%">
-      <img src="https://raw.githubusercontent.com/mincasurong/gemini-budget-monitor/main/docs/dashboard-desktop.png" alt="gemini-budget-monitor desktop dashboard showing combined Vertex AI and Gemini API spend, implicit cache slider, credit runway, and automated cost advisor" />
-    </td>
-    <td width="28%">
-      <img src="https://raw.githubusercontent.com/mincasurong/gemini-budget-monitor/main/docs/dashboard-mobile.png" alt="gemini-budget-monitor mobile 390px dark mode dashboard" />
-    </td>
-  </tr>
-</table>
+### Desktop (Light Mode — Combined Spend, Credit Runway & Cost Advisor)
+![gemini-budget-monitor desktop dashboard showing combined Vertex AI and Gemini API spend, implicit cache slider, credit runway, and automated cost advisor](https://raw.githubusercontent.com/mincasurong/gemini-budget-monitor/main/docs/dashboard-desktop.png)
+
+### Mobile (390px Dark Mode — Zero Horizontal Overflow)
+![gemini-budget-monitor mobile 390px dark mode dashboard](https://raw.githubusercontent.com/mincasurong/gemini-budget-monitor/main/docs/dashboard-mobile.png)
 
 ---
 
