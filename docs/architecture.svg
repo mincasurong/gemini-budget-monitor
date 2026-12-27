@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-label="gemini-budget-monitor architecture diagram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <style>
+    .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .title { fill: #f8fafc; font-size: 16px; font-weight: 700; }
+    .section { fill: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .cardTitle { fill: #f1f5f9; font-size: 13px; font-weight: 600; }
+    .cardSub { fill: #94a3b8; font-size: 11.5px; }
+    .pillText { fill: #e2e8f0; font-size: 11px; font-weight: 600; }
+    .arrowLabel { fill: #7dd3fc; font-size: 11px; font-weight: 600; }
+    .arrowLabelGreen { fill: #6ee7b7; font-size: 11px; font-weight: 600; }
+  </style>
+
+  <!-- Container -->
+  <rect x="0" y="0" width="1120" height="640" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1118" height="638" rx="15" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <rect x="0" y="0" width="1120" height="4" rx="2" fill="url(#accentBar)"/>
+
+  <!-- Header -->
+  <text x="32" y="38" class="font title">gemini-budget-monitor (gbm) — Real-Time AI FinOps Architecture</text>
+  <text x="1088" y="38" text-anchor="end" class="font cardSub">MIT Open-Source • Single Runtime Dep • Read-Only ADC</text>
+
+  <!-- Row 1: Operator Interfaces -->
+  <rect x="28" y="56" width="1064" height="92" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="44" y="77" class="font section">1. Operator &amp; Coding-Agent Interfaces</text>
+
+  <rect x="44" y="88" width="244" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="166" y="108" text-anchor="middle" class="font cardTitle">Responsive Web Dashboard</text>
+  <text x="166" y="125" text-anchor="middle" class="mono cardSub">360px Mobile • Light/Dark • Privacy Blur</text>
+
+  <rect x="306" y="88" width="244" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="428" y="108" text-anchor="middle" class="font cardTitle">Native Pi Extension</text>
+  <text x="428" y="125" text-anchor="middle" class="mono cardSub">/budget [hours|web|setup] • gcp_budget</text>
+
+  <rect x="568" y="88" width="244" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="690" y="108" text-anchor="middle" class="font cardTitle">CLI (`npx gemini-budget-monitor`)</text>
+  <text x="690" y="125" text-anchor="middle" class="mono cardSub">serve • report (--json) • config</text>
+
+  <rect x="830" y="88" width="246" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="953" y="108" text-anchor="middle" class="font cardTitle">Exports &amp; Cloud Run</text>
+  <text x="953" y="125" text-anchor="middle" class="mono cardSub">Formula-Safe CSV • JSON • /api/health</text>
+
+  <!-- Arrow Interfaces -> Server -->
+  <line x1="560" y1="148" x2="560" y2="184" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="572" y="170" class="mono arrowLabel">127.0.0.1 Loopback (DNS-Rebinding Guard) or Cloud Run (Passcode + SameSite=Strict)</text>
+
+  <!-- Row 2: Hardened Server & Telemetry Engine -->
+  <rect x="28" y="188" width="1064" height="278" rx="12" fill="#0f172a" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="44" y="210" class="font section" style="fill:#38bdf8">2. Hardened Node.js HTTP Server &amp; FinOps Engine (Zero Express / Zero External CDNs)</text>
+
+  <!-- Security Strip -->
+  <rect x="44" y="222" width="1032" height="36" rx="8" fill="#172554" stroke="#1d4ed8"/>
+  <text x="560" y="245" text-anchor="middle" class="mono pillText">Security Gate: timingSafeEqual HMAC • Origin CSRF Check • style-src 'self' CSP • Bounded Rate Limiter • DLP Redaction</text>
+
+  <!-- FinOps Engines -->
+  <rect x="44" y="272" width="332" height="86" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="60" y="294" class="font cardTitle">Implicit Cache Pricing Engine</text>
+  <text x="60" y="313" class="mono cardSub">0% Gross Ceiling vs 0–99% Est. Net Spend</text>
+  <text x="60" y="330" class="mono cardSub">Longest-prefix boundary GA model rates</text>
+  <text x="60" y="347" class="mono cardSub">Local override: ~/.gemini-budget-monitor</text>
+
+  <rect x="394" y="272" width="332" height="86" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="410" y="294" class="font cardTitle">Credit Runway &amp; Cost Advisor</text>
+  <text x="410" y="313" class="mono cardSub">Daily burn vs target grant runway days</text>
+  <text x="410" y="330" class="mono cardSub">5-tier cache simulator (0/50/75/90/95%)</text>
+  <text x="410" y="347" class="mono cardSub">Model tiering • Scale-to-zero • ADC tips</text>
+
+  <rect x="744" y="272" width="332" height="86" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="760" y="294" class="font cardTitle">Efficiency &amp; 429 Diagnostics</text>
+  <text x="760" y="313" class="mono cardSub">Flags (project, model) with &gt;5% 429 rate</text>
+  <text x="760" y="330" class="mono cardSub">High output/input ratio + 1-line fixes</text>
+  <text x="760" y="347" class="mono cardSub">Bucket spend spike &amp; 429 burst alerts</text>
+
+  <!-- Core Guarantees -->
+  <rect x="44" y="372" width="332" height="78" rx="8" fill="#052e16" stroke="#15803d"/>
+  <text x="60" y="394" class="font cardTitle" style="fill:#86efac">Bounded LRU + In-Flight Dedup</text>
+  <text x="60" y="413" class="mono cardSub">64-entry TTL cache • Custom date keys</text>
+  <text x="60" y="430" class="mono cardSub">Strict &lt;=90d calendar window validation</text>
+
+  <rect x="394" y="372" width="332" height="78" rx="8" fill="#052e16" stroke="#15803d"/>
+  <text x="410" y="394" class="font cardTitle" style="fill:#86efac">SSRF &amp; Monitoring Allowlist</text>
+  <text x="410" y="413" class="mono cardSub">Strict GCP project ID regex validation</text>
+  <text x="410" y="430" class="mono cardSub">monitoring.googleapis.com host lock</text>
+
+  <rect x="744" y="372" width="332" height="78" rx="8" fill="#052e16" stroke="#15803d"/>
+  <text x="760" y="394" class="font cardTitle" style="fill:#86efac">Retry &amp; Pagination Integrity</text>
+  <text x="760" y="413" class="mono cardSub">429/5xx jittered exponential backoff</text>
+  <text x="760" y="430" class="mono cardSub">Explicit truncation &amp; fallback warnings</text>
+
+  <!-- Arrow Server -> GCP Monitoring -->
+  <line x1="560" y1="466" x2="560" y2="504" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="572" y="490" class="mono arrowLabelGreen">HTTPS GET /v3/projects/{id}/timeSeries • OAuth2 Bearer (scope: monitoring.read)</text>
+
+  <!-- Row 3: Google Cloud Monitoring v3 -->
+  <rect x="28" y="508" width="1064" height="106" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+  <text x="44" y="530" class="font section" style="fill:#34d399">3. Google Cloud Monitoring v3 API (Multi-Project Read-Only `roles/monitoring.viewer`)</text>
+
+  <rect x="44" y="542" width="332" height="56" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="60" y="564" class="font cardTitle">Vertex AI (`aiplatform.googleapis.com`)</text>
+  <text x="60" y="582" class="mono cardSub">token_count • invocations • TTFT/E2E P95</text>
+
+  <rect x="394" y="542" width="332" height="56" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="410" y="564" class="font cardTitle">Gemini API (`generativelanguage`)</text>
+  <text x="410" y="582" class="mono cardSub">request_count • quota input • output tok</text>
+
+  <rect x="744" y="542" width="332" height="56" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="760" y="564" class="font cardTitle">Cloud Run (`run.googleapis.com`)</text>
+  <text x="760" y="582" class="mono cardSub">request_count • 5xx • billable instance s</text>
+</svg>

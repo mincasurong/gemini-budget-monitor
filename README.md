@@ -1,8 +1,38 @@
 # gemini-budget-monitor
 
+[![npm version](https://img.shields.io/npm/v/gemini-budget-monitor?style=for-the-badge)](https://www.npmjs.com/package/gemini-budget-monitor)
+[![CI](https://img.shields.io/github/actions/workflow/status/mincasurong/gemini-budget-monitor/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/mincasurong/gemini-budget-monitor/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg?style=for-the-badge)](https://nodejs.org/)
+
+![gemini-budget-monitor: Live Budget Telemetry for Vertex AI, Gemini API & Cloud Run](https://raw.githubusercontent.com/mincasurong/gemini-budget-monitor/main/docs/social-card.png)
+
 Real-time **Google Cloud Vertex AI**, **Gemini API (Google AI Studio)**, and **Cloud Run** financial and operational telemetry dashboard, CLI, and native **Pi Coding Agent** extension.
 
 Cloud Billing exports lag by 24–48 hours and Cloud Monitoring folds implicit-cached Gemini input tokens into a single raw `input` metric. `gemini-budget-monitor` queries live **Google Cloud Monitoring v3** time series via read-only ADC (`roles/monitoring.viewer`) to give you sub-minute visibility into spend, implicit-cache net estimates, credit runway, `>5%` HTTP `429` quota bursts, and Cloud Run compute.
+
+---
+
+## Dashboard Preview
+
+<table>
+  <tr>
+    <td width="72%">
+      <img src="https://raw.githubusercontent.com/mincasurong/gemini-budget-monitor/main/docs/dashboard-desktop.png" alt="gemini-budget-monitor desktop dashboard showing combined Vertex AI and Gemini API spend, implicit cache slider, credit runway, and automated cost advisor" />
+    </td>
+    <td width="28%">
+      <img src="https://raw.githubusercontent.com/mincasurong/gemini-budget-monitor/main/docs/dashboard-mobile.png" alt="gemini-budget-monitor mobile 390px dark mode dashboard" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## Architecture
+
+![gemini-budget-monitor real-time AI FinOps architecture](https://raw.githubusercontent.com/mincasurong/gemini-budget-monitor/main/docs/architecture.svg)
+
+---
 
 ## Key Features
 - **Live Multi-Project Telemetry**: Aggregates **Vertex AI** (`token_count`, `model_invocation_count`, P50/P95 TTFT & total E2E latency, HTTP `429` rates), **Gemini API / AI Studio** (`request_count`, quota input + output tokens), and **Cloud Run** (`request_count`, `billable_instance_time`) across one or more GCP projects.
@@ -96,6 +126,9 @@ npm run verify      # typecheck + build + unit tests + check:confidentiality (in
 npm audit --audit-level=low
 npm pack --dry-run
 ```
+
+## Companion Package
+Looking for a hardened local protocol router connecting Pi, Claude Code, Codex, and OpenCode to Google Cloud's Gemini Platform? Check out [`gemini-platform-bridge`](https://github.com/mincasurong/gemini-platform-bridge).
 
 ## License
 MIT
