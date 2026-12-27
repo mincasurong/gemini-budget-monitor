@@ -1,6 +1,6 @@
 {
   "name": "gemini-budget-monitor",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Real-time Google Cloud Vertex AI, Gemini API, and Cloud Run financial & operational telemetry dashboard, CLI, and native Pi coding-agent extension.",
   "type": "module",
   "license": "MIT",
