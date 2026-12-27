@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-privacy="blur">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Gemini Budget Monitor · Vertex AI · Gemini API · Cloud Run</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231a73e8'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='monospace' font-size='14' font-weight='700'%3EGB%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- Optional Passcode Auth Gate (shown only when server passcode is enabled) -->
+    <div id="auth-gate" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-card card">
+        <div class="brand-lockup mb-12">
+          <div class="brand-mark">GB</div>
+          <div>
+            <h1 id="auth-title" class="auth-title">Gemini Budget Monitor</h1>
+            <p class="auth-sub">Real-time Vertex AI, Gemini API &amp; Cloud Run Telemetry</p>
+          </div>
+        </div>
+        <form id="auth-form" class="auth-form">
+          <label for="passcode-input" class="field-label">Dashboard Passcode</label>
+          <input id="passcode-input" type="password" autocomplete="current-password" required placeholder="Enter passcode" class="text-input" />
+          <div id="auth-error" class="auth-error hidden" role="alert"></div>
+          <button type="submit" id="auth-submit" class="btn-primary">Unlock Dashboard</button>
+        </form>
+        <div class="auth-foot mono-dim">Powered by Google Cloud Monitoring v3 ADC</div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Shell -->
+    <div id="app-shell" class="app-shell hidden">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="cmd-left">
+            <div class="brand-lockup">
+              <div class="brand-mark">GB</div>
+              <div>
+                <div class="brand-title">Gemini Budget Monitor</div>
+                <div class="brand-sub">Vertex AI · Gemini API · Cloud Run</div>
+              </div>
+            </div>
+            <div class="live-status">
+              <span class="status-dot" id="status-dot"></span>
+              <span id="sync-label" class="mono-xs">Syncing…</span>
+              <button type="button" id="refresh-btn" class="icon-btn" aria-label="Refresh telemetry">↻</button>
+            </div>
+          </div>
+
+          <div class="cmd-right">
+            <div class="segmented" id="window-switcher" role="group" aria-label="Time window">
+              <button type="button" data-hours="1" aria-pressed="false">1H</button>
+              <button type="button" data-hours="6" aria-pressed="false">6H</button>
+              <button type="button" data-hours="24" class="active" aria-pressed="true">24H</button>
+              <button type="button" data-hours="168" aria-pressed="false">7D</button>
+              <button type="button" data-hours="720" aria-pressed="false">30D</button>
+            </div>
+            <div class="cmd-actions">
+              <button type="button" id="privacy-toggle" class="btn-ghost active-pill" aria-pressed="true">Blur ON</button>
+              <a id="export-csv-btn" class="btn-ghost" href="/api/export.csv">CSV</a>
+              <a id="export-json-btn" class="btn-ghost" href="/api/export.json">JSON</a>
+              <button type="button" id="theme-toggle" class="btn-ghost" aria-pressed="false">Dark</button>
+              <button type="button" id="logout-btn" class="btn-ghost hidden">Lock</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-strip">
+          <div class="project-pills" id="project-pills" role="group" aria-label="Project filter">
+            <button type="button" class="proj-pill active" data-project="all" aria-pressed="true">All Projects</button>
+          </div>
+          <div class="date-controls">
+            <label class="sr-only" for="date-start">Start date</label>
+            <input type="date" id="date-start" class="date-input" aria-label="Custom start date" />
+            <span class="mono-dim" aria-hidden="true">-</span>
+            <label class="sr-only" for="date-end">End date</label>
+            <input type="date" id="date-end" class="date-input" aria-label="Custom end date" />
+            <button type="button" id="date-apply" class="btn-ghost btn-compact">Apply</button>
+            <button type="button" id="date-clear" class="btn-ghost btn-compact hidden">Reset</button>
+            <span class="mono-xs muted" id="window-range">—</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar" aria-label="Report navigation">
+          <nav class="card nav-card" id="sidebar-nav">
+            <div class="nav-section">Reports</div>
+            <button type="button" class="nav-item active" data-page="summary" aria-current="page">
+              <span>Total Summary</span>
+              <span class="nav-badge" id="nav-badge-summary">$0</span>
+            </button>
+            <button type="button" class="nav-item" data-page="vertex">
+              <span>Vertex AI</span>
+              <span class="nav-badge" id="nav-badge-vertex">$0</span>
+            </button>
+            <button type="button" class="nav-item" data-page="gemini">
+              <span>Gemini API</span>
+              <span class="nav-badge" id="nav-badge-gemini">$0</span>
+            </button>
+            <div class="nav-section">Infrastructure</div>
+            <button type="button" class="nav-item" data-page="cloudrun">
+              <span>Cloud Run</span>
+              <span class="nav-badge" id="nav-badge-cloudrun">0</span>
+            </button>
+          </nav>
+
+          <section class="card rail-widget">
+            <div class="slider-head">
+              <span>Implicit Cache %</span>
+              <strong class="mono-xs" id="cache-readout">90%</strong>
+            </div>
+            <input type="range" id="cache-slider" min="0" max="99" step="1" value="90" aria-label="Implicit cache percentage" />
+            <div class="preset-chips" id="cache-presets">
+              <button type="button" data-pct="0" aria-pressed="false">0%</button>
+              <button type="button" data-pct="50" aria-pressed="false">50%</button>
+              <button type="button" data-pct="75" aria-pressed="false">75%</button>
+              <button type="button" data-pct="90" class="active" aria-pressed="true">90%</button>
+              <button type="button" data-pct="95" aria-pressed="false">95%</button>
+            </div>
+            <p class="rail-note">
+              Cloud Monitoring combines uncached and implicit-cached input tokens into a single input series. Compare 0% Gross Ceiling vs Est. Net Spend.
+            </p>
+          </section>
+        </aside>
+
+        <main class="main-col">
+          <div id="warn-banner" class="warn-banner hidden" role="status"></div>
+
+          <!-- Mobile inline cache strip -->
+          <section class="card mobile-cache-strip">
+            <div class="slider-head">
+              <span>Implicit Cache %</span>
+              <strong class="mono-xs" id="mob-cache-readout">90%</strong>
+            </div>
+            <input type="range" id="mob-cache-slider" min="0" max="99" step="1" value="90" aria-label="Mobile implicit cache percentage" />
+            <div class="preset-chips" id="mob-cache-presets">
+              <button type="button" data-pct="0" aria-pressed="false">0%</button>
+              <button type="button" data-pct="50" aria-pressed="false">50%</button>
+              <button type="button" data-pct="75" aria-pressed="false">75%</button>
+              <button type="button" data-pct="90" class="active" aria-pressed="true">90%</button>
+              <button type="button" data-pct="95" aria-pressed="false">95%</button>
+            </div>
+          </section>
+
+          <!-- PAGE 1: TOTAL SUMMARY -->
+          <section id="page-summary" class="page">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Total Summary — Vertex AI + Gemini API</h1>
+                <p class="page-sub">Unified live spend, token burn, HTTP 429 rate diagnostics, and credit runway across configured GCP projects.</p>
+              </div>
+              <div class="badge-row">
+                <span class="badge badge-info">Vertex AI</span>
+                <span class="badge badge-purple">Gemini API</span>
+              </div>
+            </div>
+
+            <article class="card hero-card">
+              <div class="scorecards">
+                <div class="scorecard active">
+                  <span class="sc-label">Combined Est. Net</span>
+                  <strong class="mono-xl" id="sum-net">$0.00</strong>
+                  <span class="sc-sub" id="sum-net-sub">Vertex $0 + Gemini $0</span>
+                </div>
+                <div class="scorecard">
+                  <span class="sc-label">Gross Ceiling (0% Cache)</span>
+                  <strong class="mono-xl" id="sum-gross">$0.00</strong>
+                  <span class="sc-sub" id="sum-saved-sub">Cache saved $0.00</span>
+                </div>
+                <div class="scorecard">
+                  <span class="sc-label">Total Tokens</span>
+                  <strong class="mono-xl" id="sum-tokens">0</strong>
+                  <span class="sc-sub" id="sum-tokens-sub">Vertex 0 · Gemini 0</span>
+                </div>
+                <div class="scorecard">
+                  <span class="sc-label">Total Requests &amp; 429s</span>
+                  <strong class="mono-xl" id="sum-reqs">0</strong>
+                  <span class="sc-sub" id="sum-429-sub">0 HTTP 429 (0.0%)</span>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <div class="chart-head">
+                  <span class="mono-xs muted">Combined Spend Trend (Est. Net USD per Bucket)</span>
+                  <span class="mono-xs muted" id="sum-proj-mo">Projected: $0/mo</span>
+                </div>
+                <svg id="summary-chart" class="chart-svg" role="img" aria-label="Combined spend trend chart"></svg>
+              </div>
+            </article>
+
+            <!-- Credit Runway & Cost Advisor -->
+            <article class="card panel">
+              <div class="panel-head">
+                <div>
+                  <div class="badge-row mb-4">
+                    <span class="badge badge-info">Credit Runway</span>
+                    <span id="runway-pace-badge" class="badge badge-ok">Sustainable</span>
+                  </div>
+                  <h2 class="panel-title">Credit Runway &amp; Automated Cost Advisor</h2>
+                  <p class="panel-sub">Real-time burn rate vs target runway, 5-tier cache simulator, and actionable engineering savings.</p>
+                </div>
+              </div>
+
+              <div class="kpi-grid-4">
+                <div class="mini-kpi">
+                  <span>Daily Est. Net Burn</span>
+                  <strong class="mono-lg" id="rw-daily">$0.00/d</strong>
+                  <span class="mono-dim" id="rw-target">Target $0/d</span>
+                </div>
+                <div class="mini-kpi">
+                  <span>Projected Net Runway</span>
+                  <strong class="mono-lg" id="rw-days">—</strong>
+                  <span class="mono-dim" id="rw-exhaust">0% cache floor: —</span>
+                </div>
+                <div class="mini-kpi">
+                  <span>Potential Savings</span>
+                  <strong class="mono-lg text-emerald" id="rw-savings">$0/mo</strong>
+                  <span class="mono-dim" id="rw-opt-burn">Optimized: $0/mo</span>
+                </div>
+                <div class="mini-kpi">
+                  <span>Latency (TTFT / E2E P95)</span>
+                  <strong class="mono-lg" id="rw-latency">—</strong>
+                  <span class="mono-dim" id="rw-rpm">Peak 0 RPM</span>
+                </div>
+              </div>
+
+              <div id="runway-scenarios" class="scenario-grid"></div>
+              <div id="advisor-list" class="advisor-list"></div>
+            </article>
+
+            <!-- Efficiency Leaderboard & 429 Diagnostics -->
+            <article class="card panel">
+              <div class="panel-head">
+                <div>
+                  <div class="badge-row mb-4">
+                    <span class="badge badge-info">Diagnostics</span>
+                    <span id="anomaly-badge" class="badge badge-ok">0 Anomalies</span>
+                  </div>
+                  <h2 class="panel-title">Model Efficiency &amp; &gt;5% 429 Spike Diagnostics</h2>
+                  <p class="panel-sub">Highlights (project, model) pairs with &gt;5% HTTP 429 rates, high output-to-input ratios, or bucket spend spikes.</p>
+                </div>
+              </div>
+              <div id="anomaly-strip" class="anomaly-strip"></div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Model efficiency diagnostics table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Project</th>
+                      <th class="num">Score</th>
+                      <th class="num">429 Rate</th>
+                      <th class="num">Out / In</th>
+                      <th class="num">Est. Net</th>
+                      <th>1-Line Engineering Fix</th>
+                    </tr>
+                  </thead>
+                  <tbody id="eff-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- Unified Model Leaderboard -->
+            <article class="card panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Unified Model Leaderboard (Vertex AI + Gemini API)</h2>
+                  <p class="panel-sub">Cross-channel token and cost breakdown per model.</p>
+                </div>
+              </div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Unified model leaderboard table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Channels</th>
+                      <th class="num">Input</th>
+                      <th class="num">Output</th>
+                      <th class="num">Gross (0%)</th>
+                      <th class="num">Est. Net</th>
+                      <th class="num">Share</th>
+                    </tr>
+                  </thead>
+                  <tbody id="combined-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- PAGE 2: VERTEX AI -->
+          <section id="page-vertex" class="page hidden">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Vertex AI <code class="title-code">aiplatform.googleapis.com</code></h1>
+                <p class="page-sub">Per-model online serving tokens, invocations, latencies, and 429 rates.</p>
+              </div>
+            </div>
+            <article class="card panel">
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Vertex AI models table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Projects</th>
+                      <th class="num">Requests</th>
+                      <th class="num">429 Rate</th>
+                      <th class="num">TTFT P95</th>
+                      <th class="num">Total Tokens</th>
+                      <th class="num">Est. Net</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vertex-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- PAGE 3: GEMINI API -->
+          <section id="page-gemini" class="page hidden">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Gemini API <code class="title-code">generativelanguage.googleapis.com</code></h1>
+                <p class="page-sub">Google AI Studio request volume, quota input tokens, output tokens, and estimated spend.</p>
+              </div>
+            </div>
+            <article class="card panel">
+              <div class="kpi-grid-4">
+                <div class="mini-kpi"><span>Requests</span><strong class="mono-lg" id="gem-reqs">0</strong></div>
+                <div class="mini-kpi"><span>HTTP 429s</span><strong class="mono-lg" id="gem-429">0</strong></div>
+                <div class="mini-kpi"><span>Total Tokens</span><strong class="mono-lg" id="gem-tokens">0</strong></div>
+                <div class="mini-kpi"><span>Est. Net Spend</span><strong class="mono-lg" id="gem-net">$0.00</strong></div>
+              </div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Gemini API models table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Projects</th>
+                      <th class="num">Input Tokens</th>
+                      <th class="num">Output Tokens</th>
+                      <th class="num">Gross (0%)</th>
+                      <th class="num">Est. Net</th>
+                    </tr>
+                  </thead>
+                  <tbody id="aistudio-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- PAGE 4: CLOUD RUN -->
+          <section id="page-cloudrun" class="page hidden">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Cloud Run Services <code class="title-code">run.googleapis.com</code></h1>
+                <p class="page-sub">HTTP request volume, 5xx health, and billable instance hours across configured projects.</p>
+              </div>
+            </div>
+            <article class="card panel">
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Cloud Run services table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Project</th>
+                      <th>Region</th>
+                      <th class="num">Requests</th>
+                      <th class="num">5xx Errors</th>
+                      <th class="num">Instance-Hours</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cloudrun-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+
+      <nav class="mobile-dock" id="mobile-dock" aria-label="Mobile navigation">
+        <button type="button" class="dock-btn active" data-page="summary" aria-current="page">Total</button>
+        <button type="button" class="dock-btn" data-page="vertex">Vertex</button>
+        <button type="button" class="dock-btn" data-page="gemini">Gemini</button>
+        <button type="button" class="dock-btn" data-page="cloudrun">Cloud Run</button>
+      </nav>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

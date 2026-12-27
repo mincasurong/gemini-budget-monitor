@@ -1,0 +1,78 @@
+{
+  "name": "gemini-budget-monitor",
+  "version": "0.1.0",
+  "description": "Real-time Google Cloud Vertex AI, Gemini API, and Cloud Run financial & operational telemetry dashboard, CLI, and native Pi coding-agent extension.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Minsu Chang",
+  "homepage": "https://github.com/mincasurong/gemini-budget-monitor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mincasurong/gemini-budget-monitor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mincasurong/gemini-budget-monitor/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "gemini-budget-monitor": "dist/cli.js",
+    "gbm": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./pi-extension": {
+      "types": "./dist/harnesses/pi-extension.d.ts",
+      "import": "./dist/harnesses/pi-extension.js"
+    }
+  },
+  "pi": {
+    "extensions": [
+      "./dist/harnesses/pi-extension.js"
+    ]
+  },
+  "files": [
+    "dist",
+    "public",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "keywords": [
+    "gemini",
+    "vertex-ai",
+    "google-cloud",
+    "cloud-monitoring",
+    "cloud-run",
+    "ai-budget",
+    "finops",
+    "telemetry",
+    "pi-package",
+    "coding-agent"
+  ],
+  "scripts": {
+    "clean": "node -e \"import('node:fs').then(fs => { fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('.test-dist', { recursive: true, force: true }); })\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test .test-dist/tests/*.test.js",
+    "check:confidentiality": "node scripts/check-confidentiality.mjs",
+    "verify": "npm run typecheck && npm test && npm run check:confidentiality",
+    "prepack": "npm run verify",
+    "prepublishOnly": "npm run verify",
+    "start": "node dist/cli.js serve"
+  },
+  "dependencies": {
+    "google-auth-library": "^10.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}
